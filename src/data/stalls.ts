@@ -14,6 +14,18 @@ export type Stall = {
 };
 
 export const stalls: Stall[] = [
+  // TODO: confirm session number and location, then add photos (public/blog/session23-*.jpg + `npm run images:blog`)
+  {
+    label: "Stall Session 23",
+    date: "5 December 2026",
+    title: "The record falls again",
+    location: "Albion Place, Leeds",
+    paragraphs: [
+      "Both of us back behind the table together, after a November that Tobi mostly ran on his own. 5 December is our new best stall to date. It takes the top spot from Stall Session 22, which had only just ended Stall Session 3's eight months as the bar.",
+      "That record lasted three weeks. Two new bests inside a month, and there are still Saturdays to go before Christmas. Photos to follow.",
+    ],
+    pull: "The 14 November record lasted three weeks.",
+  },
   // TODO: confirm location, then add photos (public/blog/session22-*.jpg + `npm run images:blog`)
   {
     label: "Stall Session 22",
