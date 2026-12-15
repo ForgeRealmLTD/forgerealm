@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { products } from "../src/data/products";
+import { isListed, listedProducts, products } from "../src/data/products";
 
 /**
  * Data-integrity tests for the shop catalogue.
@@ -115,6 +115,35 @@ describe("products catalogue", () => {
           ).toBe(true);
         }
       }
+    }
+  });
+});
+
+describe("what the shop lists", () => {
+  it("lists exactly the products that have a photo", () => {
+    expect(listedProducts.length).toBeGreaterThan(0);
+    expect(listedProducts).toEqual(products.filter((p) => p.image));
+    for (const p of products) {
+      expect(isListed(p), `${p.id} is listed only if it has a photo`).toBe(
+        Boolean(p.image),
+      );
+    }
+  });
+
+  it("keeps the products the shop page is built around", () => {
+    // The featured row, the lamp banner and the Voronoi cat set each drop off
+    // the page if their product stops being listed.
+    const listed = new Set(listedProducts.map((p) => p.id));
+    const needed = [
+      ...products.filter((p) => p.featured).map((p) => p.id),
+      "artichoke-lamp",
+      "voronoi-cat",
+      "small-voronoi-cat-tealight",
+    ];
+    for (const id of needed) {
+      expect(listed.has(id), `${id} needs a photo to stay on the shop`).toBe(
+        true,
+      );
     }
   });
 });
