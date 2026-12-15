@@ -2,6 +2,10 @@ const Stripe = require("stripe");
 const { asyncHandler } = require("../utils/errors");
 const { sendOrderConfirmation, sendBrevoEmail } = require("../utils/email");
 const { generateInvoicePdf } = require("../utils/invoice");
+const {
+  invoiceNumberBase,
+  pickInvoiceNumber,
+} = require("../utils/invoiceNumber");
 const pool = require("../config/db");
 
 const handleStripeWebhook = asyncHandler(async (req, res) => {
@@ -129,9 +133,24 @@ async function handleCheckoutComplete(stripe, session) {
     session.metadata?.customer_name ||
     session.customer_details?.name ||
     "Guest";
-  const invoiceNumber = `#FR-${new Date().getFullYear()}-${String(orderPk).padStart(5, "0")}`;
+  const createdAt = new Date();
 
   try {
+    // FR-YYMMDD-initials, e.g. FR-260508-JH. No order count in it.
+    const numberBase = invoiceNumberBase({
+      name: session.metadata?.customer_name || session.customer_details?.name,
+      email: customerEmail,
+      date: createdAt,
+    });
+    const [sameBase] = await pool.query(
+      "SELECT invoice_number FROM receipts WHERE invoice_number = ? OR invoice_number LIKE ?",
+      [numberBase, `${numberBase}-%`],
+    );
+    const invoiceNumber = pickInvoiceNumber(
+      numberBase,
+      sameBase.map((row) => row.invoice_number),
+    );
+
     const pdfBuffer = await generateInvoicePdf({
       invoiceNumber,
       customerName,
@@ -141,7 +160,7 @@ async function handleCheckoutComplete(stripe, session) {
       subtotalPence,
       shippingPence,
       totalPence: total,
-      createdAt: new Date(),
+      createdAt,
     });
 
     // Store receipt in DB
@@ -180,7 +199,7 @@ async function handleCheckoutComplete(stripe, session) {
         `,
         attachment: {
           buffer: pdfBuffer,
-          filename: `${invoiceNumber.replace("#", "")}.pdf`,
+          filename: `${invoiceNumber}.pdf`,
         },
       });
       console.log(`Receipt email sent to ${customerEmail}`);

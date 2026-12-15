@@ -99,7 +99,7 @@ const sendOrderConfirmation = async ({ order }) => {
                         </div>
                       </td>
                       <td style="text-align:right;font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.2em;">
-                        #${String(order.id).padStart(5, "0")}
+                        ${order.invoiceNumber || ""}
                       </td>
                     </tr>
                   </table>
@@ -190,7 +190,9 @@ const sendOrderConfirmation = async ({ order }) => {
   await sendBrevoEmail({
     to: order.customer_email,
     toName: order.customer_name,
-    subject: `Order #${String(order.id).padStart(5, "0")} confirmed - ForgeRealm`,
+    subject: order.invoiceNumber
+      ? `Order ${order.invoiceNumber} confirmed - ForgeRealm`
+      : "Order confirmed - ForgeRealm",
     htmlContent,
   });
 };

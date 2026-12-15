@@ -1,6 +1,12 @@
 const { ApiError, asyncHandler } = require("../utils/errors");
 const pool = require("../config/db");
 
+// A customer's orders plus the receipt number each one was issued under, which
+// is how an order is named to the customer.
+const ORDERS_WITH_RECEIPT = `SELECT o.*, r.invoice_number
+   FROM orders o
+   LEFT JOIN receipts r ON r.order_id = o.order_id`;
+
 const getOrdersByUser = asyncHandler(async (req, res) => {
   const { userId, username, role } = req.user;
 
@@ -8,7 +14,7 @@ const getOrdersByUser = asyncHandler(async (req, res) => {
   if (userId && !String(userId).startsWith("env:")) {
     // Try by user_id first
     const [rows] = await pool.query(
-      "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC",
+      `${ORDERS_WITH_RECEIPT} WHERE o.user_id = ? ORDER BY o.created_at DESC`,
       [userId],
     );
     orders = rows;
@@ -21,7 +27,7 @@ const getOrdersByUser = asyncHandler(async (req, res) => {
       );
       if (userRows.length > 0 && userRows[0].email) {
         const [emailOrders] = await pool.query(
-          "SELECT * FROM orders WHERE email = ? ORDER BY created_at DESC",
+          `${ORDERS_WITH_RECEIPT} WHERE o.email = ? ORDER BY o.created_at DESC`,
           [userRows[0].email],
         );
         orders = emailOrders;
@@ -31,7 +37,9 @@ const getOrdersByUser = asyncHandler(async (req, res) => {
     orders = [];
   }
 
-  const parsed = orders.map((o) => ({
+  // Leave the row id out: it counts up by one per order, so it would tell a
+  // customer how many orders there have been.
+  const parsed = orders.map(({ id, ...o }) => ({
     ...o,
     items:
       typeof o.items_json === "string"

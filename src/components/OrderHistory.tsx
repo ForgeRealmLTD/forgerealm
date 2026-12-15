@@ -35,8 +35,9 @@ interface OrderItem {
 }
 
 interface Order {
-  id: number;
   order_id: string;
+  // Receipt number, e.g. FR-260508-JH. Missing when no receipt was issued.
+  invoice_number?: string | null;
   status: string;
   email: string;
   shipping_address: string;
@@ -123,7 +124,7 @@ function OrderCard({ order }: { order: Order }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-semibold text-white">
-              Order #{String(order.id).padStart(5, "0")}
+              {order.invoice_number ? `Order ${order.invoice_number}` : "Order"}
             </span>
             <span
               className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${config.bg} ${config.color}`}
@@ -340,7 +341,7 @@ export default function OrderHistory() {
       ) : (
         <div className="space-y-3">
           {orders.map((order) => (
-            <OrderCard key={order.id} order={order} />
+            <OrderCard key={order.order_id} order={order} />
           ))}
         </div>
       )}
