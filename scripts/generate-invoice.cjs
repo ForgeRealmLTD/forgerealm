@@ -28,7 +28,7 @@ const FONTS = path.join(__dirname, "fonts");
 const LOGO = path.join(__dirname, "../public/frlogorv.png");
 
 const invoice = {
-  number: "#FR-2026-0042",
+  number: "FR-260508-JH",
   date: "8 May 2026",
   due: "22 May 2026",
   from: {

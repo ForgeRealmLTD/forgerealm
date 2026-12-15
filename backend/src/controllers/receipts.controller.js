@@ -3,7 +3,7 @@ const { generateInvoicePdf } = require("../utils/invoice");
 const pool = require("../config/db");
 
 const TEMPLATE_ORDER = {
-  invoiceNumber: "#FR-TEMPLATE",
+  invoiceNumber: "FR-TEMPLATE",
   customerName: "James Hargreaves",
   customerEmail: "james.h@example.com",
   shippingAddress: "14 Kirkstall Road, Leeds LS3 1HR",
