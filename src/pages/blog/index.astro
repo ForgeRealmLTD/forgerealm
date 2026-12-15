@@ -17,7 +17,7 @@ const journalPosts = (await getCollection("post", ({ data }) => !data.draft))
 // The "Where to find us" card. Update this one block when the next stall is
 // booked; the badge, heading, paragraph and side card all read from it.
 const nextStall = {
-  date: new Date("2026-11-28T12:00:00Z"),
+  date: new Date("2026-12-12T12:00:00Z"),
   place: "Albion Place",
   headline: "Back at Albion",
 };
@@ -26,12 +26,12 @@ const londonDate = (opts: Intl.DateTimeFormatOptions) =>
     timeZone: "Europe/London",
     ...opts,
   });
-const nextStallDayMonth = londonDate({ day: "numeric", month: "long" }); // 28 November
+const nextStallDayMonth = londonDate({ day: "numeric", month: "long" }); // 12 December
 const nextStallFull = londonDate({
   weekday: "long",
   day: "numeric",
   month: "long",
-}); // Saturday 28 November
+}); // Saturday 12 December
 
 const formatShortDate = (date?: Date) =>
   date
