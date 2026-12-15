@@ -7,7 +7,7 @@ import React, {
   useRef,
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { products, type Product } from "../../data/products";
+import { listedProducts, type Product } from "../../data/products";
 
 /* Backend API base. Matches the detection used across the rest of the site
    (see ShopNavbar). On localhost, uses PUBLIC_API_URL_LOCAL; otherwise
@@ -54,9 +54,15 @@ const useCart = () => useContext(CartContext)!;
 function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
-      return typeof window !== "undefined" && localStorage.getItem("fr_cart")
-        ? JSON.parse(localStorage.getItem("fr_cart")!)
-        : [];
+      const saved: CartItem[] =
+        typeof window !== "undefined" && localStorage.getItem("fr_cart")
+          ? JSON.parse(localStorage.getItem("fr_cart")!)
+          : [];
+      // A basket saved on an earlier visit can hold something the shop no
+      // longer lists. Drop it here so it can't be shown or bought.
+      return saved.filter((i) =>
+        listedProducts.some((p) => p.id === i.product?.id),
+      );
     } catch {
       return [];
     }
@@ -951,7 +957,7 @@ function HeroBanner() {
 /* ═══════════════════════════ Featured Row ═══════════════════════════ */
 
 function FeaturedRow({ onQuickView }: { onQuickView: (p: Product) => void }) {
-  const featured = products.filter((p) => p.featured);
+  const featured = listedProducts.filter((p) => p.featured);
 
   return (
     <section className="relative">
@@ -1699,7 +1705,7 @@ function FilterSidebar({
 /* ═══════════════════════════ Product Grid ═══════════════════════════ */
 
 function LampBanner({ onQuickView }: { onQuickView: (p: Product) => void }) {
-  const lamp = products.find((p) => p.id === "artichoke-lamp");
+  const lamp = listedProducts.find((p) => p.id === "artichoke-lamp");
   if (!lamp) return null;
 
   return (
@@ -1816,7 +1822,7 @@ const BUNDLE_PRICE = 1200;
 function BundlePanel() {
   const lines = BUNDLE_LINES.map((line) => ({
     ...line,
-    product: products.find((p) => p.id === line.id),
+    product: listedProducts.find((p) => p.id === line.id),
   })).filter((l) => l.product);
 
   if (lines.length !== BUNDLE_LINES.length) return null;
@@ -1942,7 +1948,7 @@ function ProductGrid({
   onQuickView: (p: Product) => void;
   onFilterMobileOpen: () => void;
 }) {
-  const filtered = products.filter((p) => {
+  const filtered = listedProducts.filter((p) => {
     if (p.bannerOnly) return false;
     if (search && !p.name.toLowerCase().includes(search.toLowerCase()))
       return false;
@@ -3359,7 +3365,7 @@ function ShopContent() {
     }
     const productParam = params.get("product");
     if (productParam) {
-      const match = products.find(
+      const match = listedProducts.find(
         (p) => p.slug === productParam || p.id === productParam,
       );
       if (match) setModalProduct(match);
@@ -3368,7 +3374,7 @@ function ShopContent() {
   }, []);
 
   // Count filtered products for sidebar display
-  const filteredCount = products.filter((p) => {
+  const filteredCount = listedProducts.filter((p) => {
     if (p.bannerOnly) return false;
     if (search && !p.name.toLowerCase().includes(search.toLowerCase()))
       return false;

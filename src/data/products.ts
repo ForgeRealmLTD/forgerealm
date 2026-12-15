@@ -840,3 +840,9 @@ export const products: Product[] = [
     stock: null,
   },
 ];
+
+// Products without a photo stay in the list above but are kept off the shop
+// for now. Give one an `image` and it shows up again, nothing else to change.
+export const isListed = (p: Product): boolean => Boolean(p.image);
+
+export const listedProducts: Product[] = products.filter(isListed);
